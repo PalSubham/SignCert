@@ -2,15 +2,12 @@
 
 #pragma once
 
-#include <unordered_map>
-
 #include <QFile>
 #include <QObject>
 
 #include <botan/x509_ca.h>
 #include <botan/x509cert.h>
 #include <botan/pkcs10.h>
-#include <botan/pkcs8.h>
 #include <botan/rng.h>
 
 #include "types.hpp"
@@ -56,18 +53,5 @@ namespace SignCert
         const std::string fetch_password();
 
         static void file_close(QFile *f);
-
-        inline const static std::unordered_map<Botan::OID, std::string> oidToHashAlgoMap = {
-            {Botan::OID({1, 2, 840, 113549, 1, 1, 11}), "SHA-256"}, // SHA256withRSA
-            {Botan::OID({1, 2, 840, 113549, 1, 1, 12}), "SHA-384"}, // SHA384withRSA
-            {Botan::OID({1, 2, 840, 113549, 1, 1, 13}), "SHA-512"}, // SHA512withRSA
-
-            {Botan::OID({1, 2, 840, 10045, 4, 3, 2}), "SHA-256"}, // ECDSA-with-SHA256
-            {Botan::OID({1, 2, 840, 10045, 4, 3, 3}), "SHA-384"}, // ECDSA-with-SHA384
-            {Botan::OID({1, 2, 840, 10045, 4, 3, 4}), "SHA-512"}, // ECDSA-with-SHA512
-
-            {Botan::OID({1, 3, 101, 112}), "Pure"}, // Ed25519
-            {Botan::OID({1, 3, 101, 113}), "Pure"}, // Ed448
-        };
     };
 } // namespace SignCert

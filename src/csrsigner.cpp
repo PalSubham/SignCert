@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <chrono>
-#include <memory>
-#include <vector>
 
 #include <QEventLoop>
 #include <QFile>
-#include <QThread>
 
-#include <botan/asn1_obj.h>
 #include <botan/bigint.h>
-#include <botan/data_src.h>
-#include <botan/exceptn.h>
 #include <botan/pkcs8.h>
 
 #ifdef BOTAN_HAS_SYSTEM_RNG
@@ -57,7 +51,7 @@ namespace SignCert
             return;
         }
 
-        auto now = chrono::system_clock::now();
+        const chrono::system_clock::time_point now = chrono::system_clock::now();
 
         if (!ca->is_CA_cert() || ca->not_after().to_std_timepoint() < now)
         {
@@ -81,65 +75,72 @@ namespace SignCert
         serial.randomize(*rng, 120, false);
         serial.set_sign(BigInt::Positive);
 
-        X509_Certificate out = ca_item->sign_request(*csr, *rng, serial, not_before, not_after);
-
-        switch (outFileType)
+        try
         {
-            case Types::OutputFormat::PEM:
+            const X509_Certificate out = ca_item->sign_request(*csr, *rng, serial, not_before, not_after);
+
+            switch (outFileType)
             {
-                unique_ptr<QFile, decltype(&CSRSigner::file_close)> out_file(
-                    new QFile(outDir + "/" + outFileName + ".crt"),
-                    &CSRSigner::file_close
-                );
-
-                if (!out_file->open(
-                    QIODevice::WriteOnly | QIODevice::Text,
-                    QFileDevice::ReadUser | QFileDevice::WriteUser | QFileDevice::ReadGroup | QFileDevice::ReadOther
-                ))
+                case Types::OutputFormat::PEM:
                 {
-                    emit error("Error opening out file for saving");
-                }
-                else
-                {
-                    string data = out.PEM_encode();
+                    unique_ptr<QFile, void (*)(QFile *)> out_file(
+                        new QFile(outDir + "/" + outFileName + ".crt"),
+                        &CSRSigner::file_close
+                    );
 
-                    if (out_file->write(data.c_str(), data.size()) == -1) {
-                        emit error("Error Saving PEM Format Certificate");
-                    } else {
-                        emit info("PEM Format Certificate Saved");
+                    if (!out_file->open(
+                        QIODevice::WriteOnly | QIODevice::Text,
+                        QFileDevice::ReadUser | QFileDevice::WriteUser | QFileDevice::ReadGroup | QFileDevice::ReadOther
+                    ))
+                    {
+                        emit error("Error opening out file for saving");
                     }
-                }
+                    else
+                    {
+                        string data = out.PEM_encode();
 
-                break;
-            }
-
-            case Types::OutputFormat::DER:
-            {
-                unique_ptr<QFile, decltype(&CSRSigner::file_close)> out_file(
-                    new QFile(outDir + "/" + outFileName + ".der"),
-                    &CSRSigner::file_close
-                );
-
-                if (!out_file->open(
-                    QIODevice::WriteOnly,
-                    QFileDevice::ReadUser | QFileDevice::WriteUser | QFileDevice::ReadGroup | QFileDevice::ReadOther
-                ))
-                {
-                    emit error("Error opening out file for saving");
-                }
-                else
-                {
-                    vector<uint8_t> data = out.BER_encode();
-
-                    if (out_file->write(reinterpret_cast<const char *>(data.data()), data.size()) == -1) {
-                        emit error("Error Saving DER Format Certificate");
-                    } else {
-                        emit info("DER Format Certificate Saved");
+                        if (out_file->write(data.c_str(), data.size()) == -1) {
+                            emit error("Error Saving PEM Format Certificate");
+                        } else {
+                            emit info("PEM Format Certificate Saved");
+                        }
                     }
+
+                    break;
                 }
 
-                break;
+                case Types::OutputFormat::DER:
+                {
+                    unique_ptr<QFile, void (*)(QFile *)> out_file(
+                        new QFile(outDir + "/" + outFileName + ".der"),
+                        &CSRSigner::file_close
+                    );
+
+                    if (!out_file->open(
+                        QIODevice::WriteOnly,
+                        QFileDevice::ReadUser | QFileDevice::WriteUser | QFileDevice::ReadGroup | QFileDevice::ReadOther
+                    ))
+                    {
+                        emit error("Error opening out file for saving");
+                    }
+                    else
+                    {
+                        vector<uint8_t> data = out.BER_encode();
+
+                        if (out_file->write(reinterpret_cast<const char *>(data.data()), data.size()) == -1) {
+                            emit error("Error Saving DER Format Certificate");
+                        } else {
+                            emit info("DER Format Certificate Saved");
+                        }
+                    }
+
+                    break;
+                }
             }
+        }
+        catch (const exception &e)
+        {
+            emit error(QString("Signing failed: %1").arg(e.what()));
         }
 
         emit finished();
@@ -217,21 +218,41 @@ namespace SignCert
 
     unique_ptr<X509_CA> CSRSigner::make_ca(const X509_Certificate &ca, const Private_Key &ca_key)
     {
-        const OID sig_oid = ca.signature_algorithm().oid();
-        auto it = oidToHashAlgoMap.find(sig_oid);
+        const string algo = ca_key.algo_name();
+        string hash_fn;
 
-        if (it != oidToHashAlgoMap.end())
+        if (algo == "RSA" || algo == "ECDSA")
         {
-            try
+            const size_t strength = ca_key.estimated_strength();
+
+            if (strength > 192)
             {
-                return make_unique<X509_CA>(ca, ca_key, it->second, *rng);
-            } catch (exception &e) {
-                emit error("CA generation Failed");
+                hash_fn = "SHA-512";
             }
+            else if (strength > 128)
+            {
+                hash_fn = "SHA-384";
+            }
+            else
+            {
+                hash_fn = "SHA-256";
+            }
+        }
+        else if (algo == "Ed25519" || algo == "Ed448")
+        {
+            hash_fn = "Pure";
         }
         else
         {
             emit error("Unsupported Signing Algorithm");
+            return nullptr;
+        }
+
+        try
+        {
+            return make_unique<X509_CA>(ca, ca_key, hash_fn, *rng);
+        } catch (exception &e) {
+            emit error("CA generation Failed");
         }
 
         return nullptr;
