@@ -16,9 +16,6 @@
 
 #include "types.hpp"
 
-using namespace std;
-using namespace Botan;
-
 namespace SignCert
 {
     class CSRSigner : public QObject
@@ -38,42 +35,40 @@ namespace SignCert
             const Types::OutputFormat &outFileType
         );
 
-    public slots:
-        void providePassword(const QString &password);
-
     signals:
         void info(const QString &info);
         void warn(const QString &warn);
         void error(const QString &error);
         void debug(const QString &debug);
+        void passwordProvided(const QString &password);
         void needPassword();
+        void cancelPassword();
         void finished();
 
-        void passwordReady(const QString &password, QPrivateSignal);
-
     private:
-        unique_ptr<RandomNumberGenerator> rng;
+        std::unique_ptr<Botan::RandomNumberGenerator> rng;
+        bool m_passwordCancelled = false;
 
-        unique_ptr<PKCS10_Request> load_csr(const QString &csrFile);
-        unique_ptr<X509_Certificate> load_ca(const QString &caFile);
-        unique_ptr<Private_Key> load_ca_key(const QString &caKeyFile);
+        std::unique_ptr<Botan::PKCS10_Request> load_csr(const QString &csrFile);
+        std::unique_ptr<Botan::X509_Certificate> load_ca(const QString &caFile);
+        std::unique_ptr<Botan::Private_Key> load_ca_key(const QString &caKeyFile);
 
-        unique_ptr<X509_CA> make_ca(const X509_Certificate &ca, const Private_Key &ca_key);
-        const string fetch_password();
+        std::unique_ptr<Botan::X509_CA> make_ca(const Botan::X509_Certificate &ca, const Botan::Private_Key &ca_key);
+        const std::string fetch_password();
 
         static void file_close(QFile *f);
 
-        inline const static unordered_map<OID, string> oidToHashAlgoMap = {
-            {OID({1, 2, 840, 113549, 1, 1, 11}), "SHA-256"}, // SHA256withRSA
-            {OID({1, 2, 840, 113549, 1, 1, 12}), "SHA-384"}, // SHA384withRSA
-            {OID({1, 2, 840, 113549, 1, 1, 13}), "SHA-256"}, // SHA512withRSA
+        inline const static std::unordered_map<Botan::OID, std::string> oidToHashAlgoMap = {
+            {Botan::OID({1, 2, 840, 113549, 1, 1, 11}), "SHA-256"}, // SHA256withRSA
+            {Botan::OID({1, 2, 840, 113549, 1, 1, 12}), "SHA-384"}, // SHA384withRSA
+            {Botan::OID({1, 2, 840, 113549, 1, 1, 13}), "SHA-512"}, // SHA512withRSA
 
-            {OID({1, 2, 840, 10045, 4, 3, 2}), "SHA-256"}, // ECDSA-with-SHA256
-            {OID({1, 2, 840, 10045, 4, 3, 3}), "SHA-384"}, // ECDSA-with-SHA384
-            {OID({1, 2, 840, 10045, 4, 3, 4}), "SHA-512"}, // ECDSA-with-SHA512
+            {Botan::OID({1, 2, 840, 10045, 4, 3, 2}), "SHA-256"}, // ECDSA-with-SHA256
+            {Botan::OID({1, 2, 840, 10045, 4, 3, 3}), "SHA-384"}, // ECDSA-with-SHA384
+            {Botan::OID({1, 2, 840, 10045, 4, 3, 4}), "SHA-512"}, // ECDSA-with-SHA512
 
-            {OID({1, 3, 101, 112}), "Pure"}, // Ed25519
-            {OID({1, 3, 101, 113}), "Pure"}, // Ed448
+            {Botan::OID({1, 3, 101, 112}), "Pure"}, // Ed25519
+            {Botan::OID({1, 3, 101, 113}), "Pure"}, // Ed448
         };
     };
 } // namespace SignCert

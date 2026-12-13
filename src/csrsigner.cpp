@@ -6,6 +6,7 @@
 
 #include <QEventLoop>
 #include <QFile>
+#include <QThread>
 
 #include <botan/asn1_obj.h>
 #include <botan/bigint.h>
@@ -44,6 +45,8 @@ namespace SignCert
         const Types::OutputFormat &outFileType
     )
     {
+        m_passwordCancelled = false;
+
         unique_ptr<PKCS10_Request> csr = load_csr(csrFile);
         unique_ptr<X509_Certificate> ca = load_ca(caFile);
         unique_ptr<Private_Key> ca_key = load_ca_key(caKeyFile);
@@ -181,13 +184,32 @@ namespace SignCert
 
     unique_ptr<Private_Key> CSRSigner::load_ca_key(const QString &caKeyFile)
     {
-        try {
+        try
+        {
             DataSource_Stream key_stream(caKeyFile.toStdString(), true);
             return PKCS8::load_key(key_stream, [this]() { return fetch_password(); });
-        } catch (const Decoding_Error &e) {
-            emit error("CA Key Decoding Error");
-        } catch (exception &e) {
-            emit error("CA Key Loading Failed");
+        }
+        catch (const Decoding_Error &e)
+        {
+            if (m_passwordCancelled)
+            {
+                emit warn("Signing Cancelled");
+            }
+            else
+            {
+                emit error("CA Key Decoding Error");
+            }
+        }
+        catch (exception &e)
+        {
+            if (m_passwordCancelled)
+            {
+                emit warn("Signing Cancelled");
+            }
+            else
+            {
+                emit error("CA Key Loading Failed");
+            }
         }
 
         return nullptr;
@@ -224,7 +246,7 @@ namespace SignCert
 
         connect(
             this,
-            &CSRSigner::passwordReady,
+            &CSRSigner::passwordProvided,
             &loop,
             [&](const QString &pwd)
             {
@@ -232,15 +254,20 @@ namespace SignCert
                 loop.quit();
             }
         );
+        connect(
+            this,
+            &CSRSigner::cancelPassword,
+            &loop,
+            [&]()
+            {
+                m_passwordCancelled = true;
+                loop.quit();
+            }
+        );
 
         loop.exec();
 
         return password.toStdString();
-    }
-
-    void CSRSigner::providePassword(const QString &password)
-    {
-        emit passwordReady(password, QPrivateSignal());
     }
 
     void CSRSigner::file_close(QFile *f)

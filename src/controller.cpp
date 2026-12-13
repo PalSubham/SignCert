@@ -9,7 +9,7 @@ namespace SignCert
     Controller::Controller(QObject *parent)
         : QObject{parent}
     {
-        workerThread = new QThread(this);
+        workerThread = new QThread;
         worker = new CSRSigner;
 
         worker->moveToThread(workerThread);
@@ -20,7 +20,8 @@ namespace SignCert
         connect(worker, &CSRSigner::error, this, &Controller::error);
         connect(worker, &CSRSigner::debug, this, &Controller::debug);
         connect(worker, &CSRSigner::needPassword, this, &Controller::needPassword);
-        connect(this, &Controller::passwordProvided, worker, &CSRSigner::providePassword, Qt::QueuedConnection);
+        connect(this, &Controller::cancelPassword, worker, &CSRSigner::cancelPassword);
+        connect(this, &Controller::passwordProvided, worker, &CSRSigner::passwordProvided);
         connect(
             worker,
             &CSRSigner::finished,
@@ -111,12 +112,20 @@ namespace SignCert
         emit passwordProvided(password);
     }
 
+    void Controller::abortPassword()
+    {
+        if (m_shuttingDown || !worker) return;
+
+        emit cancelPassword();
+    }
+
     Controller::~Controller()
     {
         m_shuttingDown = true;
 
         if (!workerThread) return;
 
+        emit cancelPassword();
         workerThread->quit();
         workerThread->wait();
 

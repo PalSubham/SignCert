@@ -21,6 +21,24 @@ Popup {
     property bool passwordVisible: false
     readonly property bool passwordPresent: passwordField.text.length > 0
 
+    function submitPassword() {
+        if (!passwordModal.passwordPresent) return;
+
+        Controller.providePassword(passwordField.text);
+        passwordField.text="";
+        passwordModal.passwordVisible = false;
+        passwordModal.close();
+    }
+
+    function cancelPrompt() {
+        Controller.abortPassword();
+        passwordField.text="";
+        passwordModal.passwordVisible = false;
+        passwordModal.close();
+    }
+
+    onOpened: passwordField.forceActiveFocus()
+
     Rectangle {
         width: passwordColumn.implicitWidth + 40
         height: passwordColumn.implicitHeight + 40
@@ -72,6 +90,8 @@ Popup {
                         placeholderText: qsTr("Enter Password...")
                         focus: true
                         echoMode: passwordModal.passwordVisible ? TextInput.Normal : TextInput.Password
+                        onAccepted: passwordModal.submitPassword()
+                        Keys.onEscapePressed: passwordModal.cancelPrompt()
                     }
 
                     Button {
@@ -84,24 +104,38 @@ Popup {
                 }
             }
 
-            Button {
-                id: okButton
-                Layout.preferredWidth: 80
-                Layout.fillHeight: true
-                text: qsTr("Ok")
-                contentItem: Text {
-                    text: okButton.text
-                    color: passwordModal.palette.text
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                enabled: passwordModal.passwordPresent
-                onClicked: {
-                    Controller.providePassword(passwordField.text);
-                    passwordField.text="";
-                    passwordModal.close();
-                }
+            RowLayout {
+                spacing: 10
                 Layout.alignment: Qt.AlignRight
+
+                Button {
+                    id: cancelButton
+                    Layout.preferredWidth: 80
+                    Layout.fillHeight: true
+                    text: qsTr("Cancel")
+                    contentItem: Text {
+                        text: cancelButton.text
+                        color: passwordModal.palette.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    onClicked: passwordModal.cancelPrompt()
+                }
+
+                Button {
+                    id: okButton
+                    Layout.preferredWidth: 80
+                    Layout.fillHeight: true
+                    text: qsTr("Ok")
+                    contentItem: Text {
+                        text: okButton.text
+                        color: passwordModal.palette.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    enabled: passwordModal.passwordPresent
+                    onClicked: passwordModal.submitPassword()
+                }
             }
         }
     }

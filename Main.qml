@@ -328,8 +328,8 @@ ApplicationWindow {
 
         Button {
             id: signButton
-            width: 80
-            text: qsTr("Sign")
+            width: 95
+            text: qsTr(Controller.signing ? "Signing..." : "Sign")
             anchors.right: parent.right
             contentItem: Text {
                 text: signButton.text

@@ -80,7 +80,7 @@ CMakeLists.txt.user*
 .pch/
 .rcc/
 .uic/
-/build*/
+/out/
 
 # CMake things
 CMakeCache.txt

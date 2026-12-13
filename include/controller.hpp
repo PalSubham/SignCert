@@ -34,6 +34,7 @@ namespace SignCert
             const Types::OutputFormat &outFileType
         );
         Q_INVOKABLE void providePassword(const QString &password);
+        Q_INVOKABLE void abortPassword();
 
     signals:
         void info(const QString &info);
@@ -43,6 +44,7 @@ namespace SignCert
         void passwordProvided(const QString &password);
         void signingChanged();
         void needPassword();
+        void cancelPassword();
         void finished();
 
     private:
