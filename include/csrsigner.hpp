@@ -35,7 +35,7 @@ namespace SignCert
             const qint64 days,
             const QString &outDir,
             const QString &outFileName,
-            const Types::OutputFormat outFileType
+            const Types::OutputFormat &outFileType
         );
 
     public slots:

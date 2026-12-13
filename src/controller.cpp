@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "controller.hpp"
-#include "csrsigner.hpp"
-#include "filehandler.hpp"
+#include <controller.hpp>
+#include <csrsigner.hpp>
+#include <filehandler.hpp>
 
 namespace SignCert
 {
@@ -49,7 +49,7 @@ namespace SignCert
         const qint64 days,
         const QString &outDir,
         const QString &outFileName,
-        const Types::OutputFormat outFileType
+        const Types::OutputFormat &outFileType
     )
     {
         if (m_shuttingDown) return;

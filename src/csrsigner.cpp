@@ -21,7 +21,7 @@
     #define RNG_CLASS AutoSeeded_RNG
 #endif
 
-#include "csrsigner.hpp"
+#include <csrsigner.hpp>
 
 using namespace std;
 using namespace Botan;
@@ -41,7 +41,7 @@ namespace SignCert
         const qint64 days,
         const QString &outDir,
         const QString &outFileName,
-        const Types::OutputFormat outFileType
+        const Types::OutputFormat &outFileType
     )
     {
         unique_ptr<PKCS10_Request> csr = load_csr(csrFile);

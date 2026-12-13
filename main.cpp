@@ -9,6 +9,7 @@
  */
 
 #include <QGuiApplication>
+#include <QObject>
 #include <QQmlApplicationEngine>
 
 int main(int argc, char **argv)
@@ -18,14 +19,17 @@ int main(int argc, char **argv)
     app.setOrganizationName("SignCert");
     app.setApplicationName("SignCert");
     app.setApplicationDisplayName("SignCert");
+    app.setDesktopFileName("SignCert");
 
     QQmlApplicationEngine engine;
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        [](){ QCoreApplication::exit(-1); },
+        Qt::QueuedConnection
+    );
     engine.loadFromModule("SignCertQml", "Main");
-
-    if (engine.rootObjects().isEmpty())
-    {
-        return -1;
-    }
 
     return app.exec();
 }
