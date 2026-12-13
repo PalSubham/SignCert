@@ -6,19 +6,18 @@
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.22)
 
 project(SignCert VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 find_package(botan REQUIRED)
 
-qt_standard_project_setup(REQUIRES 6.10)
-
-set(CMAKE_AUTORCC ON)
+qt_standard_project_setup(REQUIRES 6.12)
 
 qt_add_executable(SignCert
     main.cpp
@@ -38,16 +37,16 @@ qt_add_qml_module(SignCert
         qmls/PasswordModal.qml
 
     SOURCES
-        libs/controller.hpp
-        libs/controller.cpp
-        libs/csrsigner.hpp
-        libs/csrsigner.cpp
-        libs/filehandler.hpp
-        libs/types.hpp
+        include/controller.hpp
+        include/csrsigner.hpp
+        include/filehandler.hpp
+        include/types.hpp
+        src/controller.cpp
+        src/csrsigner.cpp
 )
 
 target_include_directories(SignCert
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/libs
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_link_libraries(SignCert
@@ -57,12 +56,11 @@ target_link_libraries(SignCert
 include(GNUInstallDirs)
 
 install(TARGETS SignCert
-    BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-qt_generate_deploy_app_script(
+qt_generate_deploy_qml_app_script(
     TARGET SignCert
     OUTPUT_SCRIPT deploy_script
 )

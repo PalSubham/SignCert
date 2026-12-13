@@ -8,6 +8,8 @@
  * (at your option) any later version.
  */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Controls.Fusion
@@ -144,13 +146,12 @@ ApplicationWindow {
                 readOnly: true
             }
             Button {
+                id: csrButton
                 width: 140
                 text: qsTr("Browse CSR...")
                 onClicked: csrSelector.open()
                 contentItem: Text {
-                    height: parent.height
-                    width: parent.width
-                    text: parent.text
+                    text: csrButton.text
                     color: mainWindow.palette.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -176,13 +177,12 @@ ApplicationWindow {
                 readOnly: true
             }
             Button {
+                id: caButton
                 width: 140
                 text: qsTr("Browse CA Cert...")
                 onClicked: caCertSelector.open()
                 contentItem: Text {
-                    height: parent.height
-                    width: parent.width
-                    text: parent.text
+                    text: caButton.text
                     color: mainWindow.palette.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -208,13 +208,12 @@ ApplicationWindow {
                 readOnly: true
             }
             Button {
+                id: caKeyButton
                 width: 140
                 text: qsTr("Browse CA Key...")
                 onClicked: caKeySelector.open()
                 contentItem: Text {
-                    height: parent.height
-                    width: parent.width
-                    text: parent.text
+                    text: caKeyButton.text
                     color: mainWindow.palette.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -248,13 +247,12 @@ ApplicationWindow {
                 }
             }
             Button {
+                id: daysButton
                 width: 140
                 text: qsTr("Max")
                 onClicked: daysField.value = daysField.to
                 contentItem: Text {
-                    height: parent.height
-                    width: parent.width
-                    text: parent.text
+                    text: daysButton.text
                     color: mainWindow.palette.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -284,13 +282,12 @@ ApplicationWindow {
                 readOnly: true
             }
             Button {
+                id: outButton
                 width: 140
                 text: qsTr("Choose Directory...")
                 onClicked: outFolderSelector.open()
                 contentItem: Text {
-                    height: parent.height
-                    width: parent.width
-                    text: parent.text
+                    text: outButton.text
                     color: mainWindow.palette.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -330,18 +327,17 @@ ApplicationWindow {
         }
 
         Button {
+            id: signButton
             width: 80
             text: qsTr("Sign")
             anchors.right: parent.right
             contentItem: Text {
-                height: parent.height
-                width: parent.width
-                text: parent.text
+                text: signButton.text
                 color: mainWindow.palette.text
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
-            enabled: !Controller.signing && dataPresent
+            enabled: !Controller.signing && mainWindow.dataPresent
             onClicked: Controller.startSigning(
                            csrField.text,
                            caCertField.text,
@@ -374,18 +370,23 @@ ApplicationWindow {
                 bottomMargin: 30
                 model: statusList
                 delegate: Row {
+                    id: statusDelegate
+                    required property string icon
+                    required property string msg
+                    required property string color
+
                     width: listView.width
                     spacing: 10
 
                     Image {
-                        source: model.icon
+                        source: statusDelegate.icon
                         width: 16
                         height: 16
                         smooth: true
                     }
                     Text {
-                        text: model.msg
-                        color: model.color
+                        text: statusDelegate.msg
+                        color: statusDelegate.color
                         font.pixelSize: 16
 
                     }

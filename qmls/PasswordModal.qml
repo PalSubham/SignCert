@@ -25,7 +25,7 @@ Popup {
         width: passwordColumn.implicitWidth + 40
         height: passwordColumn.implicitHeight + 40
         anchors.centerIn: parent
-        color: mainWindow.palette.base
+        color: passwordModal.palette.base
         anchors.margins: 0
         border.color: "gray"
         radius: 8
@@ -71,32 +71,31 @@ Popup {
                         Layout.fillHeight: true
                         placeholderText: qsTr("Enter Password...")
                         focus: true
-                        echoMode: passwordVisible ? TextInput.Normal : TextInput.Password
+                        echoMode: passwordModal.passwordVisible ? TextInput.Normal : TextInput.Password
                     }
 
                     Button {
                         Layout.fillHeight: true
                         Layout.preferredWidth: height
-                        icon.source: passwordVisible ? "qrc:/icons/visibility_off" : "qrc:/icons/visibility"
-                        icon.color: mainWindow.palette.text
-                        onClicked: passwordVisible = !passwordVisible
+                        icon.source: passwordModal.passwordVisible ? "qrc:/icons/visibility_off" : "qrc:/icons/visibility"
+                        icon.color: passwordModal.palette.text
+                        onClicked: passwordModal.passwordVisible = !passwordModal.passwordVisible
                     }
                 }
             }
 
             Button {
+                id: okButton
                 Layout.preferredWidth: 80
                 Layout.fillHeight: true
                 text: qsTr("Ok")
                 contentItem: Text {
-                    height: parent.height
-                    width: parent.width
-                    text: parent.text
-                    color: mainWindow.palette.text
+                    text: okButton.text
+                    color: passwordModal.palette.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
-                enabled: passwordPresent
+                enabled: passwordModal.passwordPresent
                 onClicked: {
                     Controller.providePassword(passwordField.text);
                     passwordField.text="";

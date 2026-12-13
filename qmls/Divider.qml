@@ -18,7 +18,7 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 2
+            Layout.preferredHeight: 2
             color: "gray"
         }
 
@@ -29,7 +29,7 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 2
+            Layout.preferredHeight: 2
             color: "gray"
         }
     }
